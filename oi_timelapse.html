@@ -54,6 +54,45 @@
             display: block; /* Reveal only the active lens */
         }
         /* --------------------------------------- */
+/* Base Pill Styling */
+.metric-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+/* Tension Score (Rubber Band) Colors */
+.tension-grey { background-color: #e0e0e0; color: #555; }
+.tension-orange { background-color: #ffb74d; color: #fff; }
+.tension-red { background-color: #e53935; color: #fff; animation: pulse 1.5s infinite; }
+
+/* Zonal Delta (Velocity) Colors */
+.delta-positive { background-color: #ffebee; color: #c62828; } /* Red: Resistance hardening */
+.delta-negative { background-color: #e8f5e9; color: #2e7d32; } /* Green: Support breaking */
+
+/* Anomaly Flag (Shield/Flush) */
+.anomaly-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #1e88e5;
+    color: white;
+    font-size: 0.75rem;
+    margin-left: 8px;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
 
     </style>
     <!-- 1. Ensure this is in your <head> or right before your custom script -->
