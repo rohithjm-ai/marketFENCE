@@ -151,7 +151,8 @@
         <button id="btnFar" onclick="setExpiry(2)" style="background: #2a2a2a; color: #888; border: 1px solid #555; padding: 4px 15px; border-radius: 50px; cursor: pointer; font-size: 12px; font-weight: bold;">FAR</button>
     </div>
      <!-- MOMENTUM HUD -->
-    <div id="momentumHud" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-bottom: 15px; font-family: monospace; font-size: 14px; background: #1a1a1a; padding: 8px 20px; border-radius: 5px; border: 1px solid #333; max-width: 800px; margin-left: auto; margin-right: auto; transition: 0.3s;">
+     <!-- MOMENTUM HUD -->
+    <div id="momentumHud" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-bottom: 15px; font-family: monospace; font-size: 14px; background: #1a1a1a; padding: 8px 20px; border-radius: 5px; border: 1px solid #333; max-width: 800px; margin-left: auto; margin-right: auto; transition: 0.3s; align-items: center;">
         <span id="liquidityWarning" style="color: #FFC107; font-weight: bold; display: none; width: 100%; text-align: center; margin-bottom: 5px; border-bottom: 1px dashed #FFC107; padding-bottom: 5px;">[ WARNING: LOW LIQUIDITY DETECTED - METRICS UNRELIABLE ]</span>
         <span style="color: #aaa;">FUT (NEAR): <strong id="hudFutPrice" style="color: #fff;">0.00</strong></span>
         <span style="color: #aaa;">SPREAD: <strong id="hudSpread" style="color: #fff;">0.00</strong></span>
@@ -159,6 +160,11 @@
         <span style="color: #aaa;">DELIVERY: <strong id="hudDelivery" style="color: #fff;">0.00%</strong></span>
         <span style="color: #aaa;">ACTIVE PCR: <strong id="hudPcr" style="color: #fff;">0.00</strong></span>
         <span style="color: #aaa;">STRETCH: <strong id="hudStretch" style="color: #fff;">0.00 pts</strong></span>
+        
+        <!-- NEW FORENSIC UI INJECTIONS -->
+        <span class="metric-pill tension-grey" id="hudTensionPill" title="Tension Score" style="display:none;">T: 0.0</span>
+        <span class="metric-pill" id="hudDeltaPill" title="Zonal Delta" style="display:none;">0%</span>
+        <span class="anomaly-flag" id="hudAnomalyFlag" title="Divergence Detected" style="display:none;">🛡️</span>
     </div>
 
         <!-- TACTICAL HUD LEGEND -->
@@ -507,35 +513,70 @@
                 }
             }
             // ----------------------------------
-            // --- UPGRADED: DYNAMIC TENSION HUD UPDATE ---
+             // --- UPGRADED: DYNAMIC TENSION HUD UPDATE ---
             if (activeExpiry && activeExpiry.true_gravity !== undefined) {
                 const stretchEl = document.getElementById('hudStretch');
-                const pcrEl = document.getElementById('hudPcr'); // Get PCR element to ghost it
+                const pcrEl = document.getElementById('hudPcr'); 
                 const warningEl = document.getElementById('liquidityWarning');
                 
                 const isPos = activeExpiry.stretch_points > 0;
-                stretchEl.innerText = `${isPos ? '+' : ''}${activeExpiry.stretch_points.toFixed(2)} pts [Z: ${activeExpiry.tension_score}]`;
+                stretchEl.innerText = `${isPos ? '+' : ''}${activeExpiry.stretch_points.toFixed(2)} pts`;
                 
-                // --- NEW: LIQUIDITY GHOSTING ---
-                if (activeExpiry.is_liquid === false) {
-                    warningEl.style.display = "block";  // Show Warning
-                    stretchEl.style.color = "#555";     // Ghost the Tension
-                    if(pcrEl) pcrEl.style.color = "#555"; // Ghost the PCR
-                } else {
-                    warningEl.style.display = "none";   // Hide Warning
-                    
-                    // Restore Forensic Colors if Liquid
-                    if (activeExpiry.tension_score >= 2.0) {
-                        stretchEl.style.color = "#FF3232"; 
-                    } else if (activeExpiry.tension_score >= 1.0) {
-                        stretchEl.style.color = "#FFD700"; 
+                // --- NEW: RENDER TENSION PILL ---
+                const tensionScore = activeExpiry.tension_score || 0;
+                const tensionPill = document.getElementById('hudTensionPill');
+                tensionPill.style.display = 'inline-block';
+                tensionPill.innerText = `T: ${tensionScore}`;
+                tensionPill.className = 'metric-pill'; // Reset classes
+                
+                if (tensionScore < 1.0) tensionPill.classList.add('tension-grey');
+                else if (tensionScore >= 1.0 && tensionScore < 2.0) tensionPill.classList.add('tension-orange');
+                else tensionPill.classList.add('tension-red');
+
+                // --- NEW: PLACEHOLDER FOR LAYER 2 DATA (DELTA & ANOMALY) ---
+                // P will wire the actual math_core.py output here later
+                const mockDeltaPct = 0; // Replace with actual delta from API
+                const mockHasAnomaly = false; // Replace with actual anomaly boolean from API
+                
+                const deltaPill = document.getElementById('hudDeltaPill');
+                if (mockDeltaPct !== 0) {
+                    deltaPill.style.display = 'inline-block';
+                    deltaPill.className = 'metric-pill';
+                    if (mockDeltaPct > 0) {
+                        deltaPill.innerText = `+ ${mockDeltaPct}% >>`;
+                        deltaPill.classList.add('delta-positive');
                     } else {
-                        stretchEl.style.color = "#32FF32"; 
+                        deltaPill.innerText = `- ${Math.abs(mockDeltaPct)}% <<`; 
+                        deltaPill.classList.add('delta-negative');
                     }
+                } else {
+                    deltaPill.style.display = 'none';
+                }
+
+                const anomalyFlag = document.getElementById('hudAnomalyFlag');
+                if (mockHasAnomaly) {
+                    anomalyFlag.style.display = 'inline-flex';
+                } else {
+                    anomalyFlag.style.display = 'none';
+                }
+                
+                // --- LIQUIDITY GHOSTING ---
+                if (activeExpiry.is_liquid === false) {
+                    warningEl.style.display = "block";  
+                    stretchEl.style.color = "#555";     
+                    if(pcrEl) pcrEl.style.color = "#555"; 
+                    tensionPill.style.opacity = "0.3"; // Ghost the pill
+                } else {
+                    warningEl.style.display = "none";   
+                    tensionPill.style.opacity = "1";
+                    
+                    if (tensionScore >= 2.0) stretchEl.style.color = "#FF3232"; 
+                    else if (tensionScore >= 1.0) stretchEl.style.color = "#FFD700"; 
+                    else stretchEl.style.color = "#32FF32"; 
                 }
             }
             // --------------------------------------------
-
+            
             // Max Pain Update
             if (currentMaxPain > 0 && strikes.length > 0) {
                 let closestMPStrike = strikes.reduce((prev, curr) => 
