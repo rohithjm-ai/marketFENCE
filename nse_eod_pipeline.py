@@ -491,21 +491,27 @@ if __name__ == '__main__':
         r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260810.csv",
         r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260811.csv",
         r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260812.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260813.csv"        
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260813.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260814.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260817.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260818.csv"
     ]
     
     # NEW: Download the "sec_bhavdata_full" files for the exact same dates and map them here
     CASH_CSVS = [
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_15072026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_17072026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_22072026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_29072026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_05082026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_07082026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_10082026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_11082026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_12082026.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_13082026.csv"
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260715.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260717.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260722.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260729.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260805.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260807.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260810.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260811.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260812.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260813.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260814.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260817.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260818.csv",
     ]
     
     print("Booting Market Edge Time-Lapse Engine...")
