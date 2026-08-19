@@ -532,21 +532,42 @@
                 if (tensionScore < 1.0) tensionPill.classList.add('tension-grey');
                 else if (tensionScore >= 1.0 && tensionScore < 2.0) tensionPill.classList.add('tension-orange');
                 else tensionPill.classList.add('tension-red');
+                // --- REAL DATA WIRING (REPLACING MOCKS) ---
+                let realDeltaPct = 0;
+                let realHasAnomaly = false;
 
-                // --- NEW: PLACEHOLDER FOR LAYER 2 DATA (DELTA & ANOMALY) ---
-                // P will wire the actual math_core.py output here later
-                const mockDeltaPct = 0; // Replace with actual delta from API
-                const mockHasAnomaly = false; // Replace with actual anomaly boolean from API
+                if (timeIndex > 0) {
+                    const prevSnapshot = scripData.data[timeIndex - 1];
+                    const prevExpiry = prevSnapshot.expiries.find(e => e.expiry_date === activeExpiry.expiry_date);
+                    
+                    if (prevExpiry) {
+                        // 1. Zonal Delta (Call Wall Shift Velocity)
+                        const currCallMass = activeExpiry.strikes.reduce((sum, s) => sum + s.call_oi, 0);
+                        const prevCallMass = prevExpiry.strikes.reduce((sum, s) => sum + s.call_oi, 0);
+                        if (prevCallMass > 0) {
+                            realDeltaPct = Math.round(((currCallMass - prevCallMass) / prevCallMass) * 100);
+                        }
+
+                        // 2. Volume-OI Divergence Anomaly (Price drops > 1%, but Put Wall holds/grows)
+                        const priceDrop = ((snapshot.spot_price - prevSnapshot.spot_price) / prevSnapshot.spot_price) * 100;
+                        const currPutMass = activeExpiry.strikes.reduce((sum, s) => sum + s.put_oi, 0);
+                        const prevPutMass = prevExpiry.strikes.reduce((sum, s) => sum + s.put_oi, 0);
+                        
+                        if (priceDrop < -1.0 && currPutMass >= prevPutMass) {
+                            realHasAnomaly = true; // Absorption Shield Activated
+                        }
+                    }
+                }
                 
                 const deltaPill = document.getElementById('hudDeltaPill');
-                if (mockDeltaPct !== 0) {
+                if (realDeltaPct !== 0) {
                     deltaPill.style.display = 'inline-block';
                     deltaPill.className = 'metric-pill';
-                    if (mockDeltaPct > 0) {
-                        deltaPill.innerText = `+ ${mockDeltaPct}% >>`;
+                    if (realDeltaPct > 0) {
+                        deltaPill.innerText = `+ ${realDeltaPct}% >>`;
                         deltaPill.classList.add('delta-positive');
                     } else {
-                        deltaPill.innerText = `- ${Math.abs(mockDeltaPct)}% <<`; 
+                        deltaPill.innerText = `- ${Math.abs(realDeltaPct)}% <<`; 
                         deltaPill.classList.add('delta-negative');
                     }
                 } else {
@@ -554,12 +575,8 @@
                 }
 
                 const anomalyFlag = document.getElementById('hudAnomalyFlag');
-                if (mockHasAnomaly) {
-                    anomalyFlag.style.display = 'inline-flex';
-                } else {
-                    anomalyFlag.style.display = 'none';
-                }
-                
+                anomalyFlag.style.display = realHasAnomaly ? 'inline-flex' : 'none';
+
                 // --- LIQUIDITY GHOSTING ---
                 if (activeExpiry.is_liquid === false) {
                     warningEl.style.display = "block";  
@@ -576,7 +593,7 @@
                 }
             }
             // --------------------------------------------
-            
+
             // Max Pain Update
             if (currentMaxPain > 0 && strikes.length > 0) {
                 let closestMPStrike = strikes.reduce((prev, curr) => 

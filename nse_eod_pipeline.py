@@ -283,8 +283,6 @@ def load_multiple_bhavcopies(filepaths, cash_filepaths=[]):
                         oi_std_dev = 1.0
                         
                     tension_score = round(abs(stretch_points) / oi_std_dev, 2)
-                    
-                    # --- DUAL-GATE LIQUIDITY FILTER ---
                     notional_capital = total_oi * current_spot
                     passed_gate_1 = notional_capital >= 500000000 
                     
