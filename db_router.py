@@ -1,46 +1,34 @@
-import psycopg2
-from psycopg2.extras import execute_values
+import pymysql
 
-# Replace with your Supabase Connection String (Found in: Project Settings -> Database -> Connection URI)
-SUPABASE_DB_URL = "postgresql://postgres.ikiekqdnjlcpxsistwxl:AtoZComputers123@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres"
+MYSQL_CONFIG = {
+    "host": "127.0.0.1",
+    "user": "root",
+    "password": "",
+    "database": "market_data",
+    "port": 3306,
+    "autocommit": True
+}
 
-def get_db_connection():
-    """Establishes a connection to the Supabase PostgreSQL database."""
-    return psycopg2.connect(SUPABASE_DB_URL)
+def get_mysql_connection():
+    return pymysql.connect(**MYSQL_CONFIG)
 
 def upsert_options_radar(records_list):
-    """
-    Batch upserts parsed options records into options_radar_v2.
-    
-    Expected format per item in records_list:
-    (scrip_symbol, expiry_date, snapshot_time, strike_price, spot_price, 
-     call_oi, call_price, put_oi, put_price, cash_volume)
-    """
     query = """
     INSERT INTO options_radar_v2 (
         scrip_symbol, expiry_date, snapshot_time, strike_price,
         spot_price, call_oi, call_price, put_oi, put_price, cash_volume
-    ) VALUES %s
-    ON CONFLICT (scrip_symbol, expiry_date, snapshot_time, strike_price) 
-    DO UPDATE SET 
-        spot_price = EXCLUDED.spot_price,
-        call_oi = EXCLUDED.call_oi,
-        call_price = EXCLUDED.call_price,
-        put_oi = EXCLUDED.put_oi,
-        put_price = EXCLUDED.put_price,
-        cash_volume = EXCLUDED.cash_volume;
+    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    ON DUPLICATE KEY UPDATE
+        spot_price = VALUES(spot_price),
+        call_oi = VALUES(call_oi),
+        call_price = VALUES(call_price),
+        put_oi = VALUES(put_oi),
+        put_price = VALUES(put_price),
+        cash_volume = VALUES(cash_volume);
     """
-    
-    conn = get_db_connection()
+    conn = get_mysql_connection()
     try:
         with conn.cursor() as cur:
-            # execute_values allows pushing hundreds of strikes in a single high-speed query
-            execute_values(cur, query, records_list)
-        conn.commit()
-        print(f"Successfully upserted {len(records_list)} records into options_radar_v2.")
-    except Exception as e:
-        conn.rollback()
-        print(f"Error during batch upsert: {e}")
-        raise e
+            cur.executemany(query, records_list)
     finally:
         conn.close()
