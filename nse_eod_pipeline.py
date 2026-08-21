@@ -319,10 +319,25 @@ def load_multiple_bhavcopies(filepaths, cash_filepaths=[]):
                     c_price = float(call_prices.get(strike, 0.0))
                     p_price = float(put_prices.get(strike, 0.0))
                     
-                    # Format: scrip, expiry, time, strike, spot, call_oi, call_price, put_oi, put_price, cash_vol
+                    # Fetch delivery percentage for this specific scrip
+                    current_delivery = cash_data_dict.get(scrip, 0.0)
+                    
+                    # Format exactly 13 items for the local MySQL Cargo Hold:
+                    # scrip, expiry, time, strike, spot, call_oi, call_price, put_oi, put_price, cash_vol, future_price, future_oi, delivery_pct
                     db_tuple = (
-                        scrip, db_exp_date, db_timestamp, s_val, 
-                        current_spot, c_oi, c_price, p_oi, p_price, 0
+                        scrip, 
+                        db_exp_date, 
+                        db_timestamp, 
+                        s_val, 
+                        current_spot, 
+                        c_oi, 
+                        c_price, 
+                        p_oi, 
+                        p_price, 
+                        0,               # cash_volume placeholder at the strike level
+                        future_price, 
+                        future_oi, 
+                        current_delivery
                     )
                     db_records_to_upsert.append(db_tuple)
                     ###########################################################
