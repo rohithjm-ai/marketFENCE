@@ -14,6 +14,7 @@ def get_mysql_connection():
 
 def upsert_options_radar(records_list):
     query = """
+    INSERT INTO options_radar_v2 (
         scrip_symbol, expiry_date, snapshot_time, strike_price,
         spot_price, call_oi, call_price, put_oi, put_price, cash_volume,
         future_price, future_oi, delivery_pct
@@ -29,6 +30,7 @@ def upsert_options_radar(records_list):
         future_oi = VALUES(future_oi),
         delivery_pct = VALUES(delivery_pct);
     """
+    
     conn = get_mysql_connection()
     try:
         with conn.cursor() as cur:
