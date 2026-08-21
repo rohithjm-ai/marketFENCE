@@ -492,7 +492,9 @@ if __name__ == '__main__':
         r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260813.csv",
         r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260814.csv",
         r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260817.csv",
-        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260818.csv"
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260818.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260819.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\BhavCopy_NSE_FO_20260820.csv"
     ]
     
     # NEW: Download the "sec_bhavdata_full" files for the exact same dates and map them here
@@ -510,14 +512,34 @@ if __name__ == '__main__':
         r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260814.csv",
         r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260817.csv",
         r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260818.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260819.csv",
+        r"C:\Users\Dell 7520\Desktop\marketFENCE\sec_bhavdata_full_20260820.csv"
     ]
     
     print("Booting Market Edge Time-Lapse Engine...")
+CACHE_FILE = "master_vault_cache.json"
+
+# --- THE INSTANT BOOT ROUTER ---
+if os.path.exists(CACHE_FILE):
+    print("Found Cache! Loading instantaneous data from master_vault_cache.json...")
+    with open(CACHE_FILE, 'r') as f:
+        # Assuming your Flask app uses a global dictionary variable named 'dashboard_payload' or 'globalData'
+        # Replace 'global_dashboard_payload' with whatever variable name your API route actually returns
+        FORENSIC_DATA = json.load(f) 
+    print("Success! UI is ready in milliseconds.")
+else:
+    print("Cache missing. Booting Market Edge Time-Lapse Engine (CSV)...")
+    # Replace the arguments here with your actual file list variables
     FORENSIC_DATA = load_multiple_bhavcopies(TARGET_CSVS, CASH_CSVS)
     
-    if FORENSIC_DATA:
+    # Save the heavy lifting so we never have to do it again
+    with open(CACHE_FILE, 'w') as f:
+        json.dump(FORENSIC_DATA, f)
+    print("Cache built successfully! Next boot will be instant.")
+    
+if FORENSIC_DATA:
         print(f"Success! Time-lapse loaded for {len(FORENSIC_DATA)} F&O scrips.")
         print("Server starting on http://127.0.0.1:5000")
         app.run(host='0.0.0.0', port=5000, debug=True)
-    else:
+else:
         print("Engine failed to start: No data loaded.")
