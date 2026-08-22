@@ -2,13 +2,13 @@ import pandas as pd
 import os
 import re
 import json
+import csv 
 from flask import Flask, jsonify, send_file, request,send_from_directory
 from flask_cors import CORS
 from supabase import create_client, Client
 from datetime import datetime
 from db_router import upsert_options_radar
-import csv 
-
+from math_core import calculate_itm_gravity
 
 # --- 1. SUPABASE CONNECTION KEYS ---
 SUPABASE_URL = "https://ikiekqdnjlcpxsistwxl.supabase.co"  # Replace with your URL
@@ -357,6 +357,9 @@ def load_multiple_bhavcopies(filepaths, cash_filepaths=[]):
                         min_pain = total_pain
                         max_pain_strike = simulated_expiry
                         
+                 # --- ACTIVATE THE ITM GRAVITY ENGINE ---
+                itm_metrics = calculate_itm_gravity(strike_data, current_spot)
+ 
                 expiry_payload.append({
                     "expiry_date": exp,
                     "max_pain": max_pain_strike,
@@ -366,7 +369,11 @@ def load_multiple_bhavcopies(filepaths, cash_filepaths=[]):
                     "oi_std_dev": round(oi_std_dev, 2),
                     "tension_score": tension_score,
                     "is_liquid": is_liquid,
-                    "strikes": strike_data
+                    "strikes": strike_data,
+                    # ADD THE NEW DATA TO THE JSON PAYLOAD:
+                    "itm_net_gravity": itm_metrics["net_itm_gravity"],
+                    "itm_call_mass": itm_metrics["call_exposure_mass"],
+                    "itm_put_mass": itm_metrics["put_exposure_mass"]
                 })
                 
             delivery_pct = cash_data_dict.get(scrip, 0.0)

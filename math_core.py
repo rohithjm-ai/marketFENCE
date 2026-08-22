@@ -1,3 +1,4 @@
+import math
 # Layer 2: Stateless Analytical Core for Options Forensics
 
 def calculate_zonal_delta(t1_oi, t2_oi, time_diff_minutes=None):
@@ -62,4 +63,62 @@ def verify_volume_divergence(spot_change_pct, cash_volume, avg_cash_volume, opti
         "is_high_volume": is_high_volume,
         "absorption_detected": absorption_divergence,
         "flush_detected": flush_divergence
+    }
+def approximate_delta(spot, strike, is_call):
+    """
+    Calculates a synthetic Delta using a sigmoid curve based on Moneyness.
+    Deep ITM approaches 1.0 (Call) or -1.0 (Put). ATM is exactly 0.5.
+    """
+    if spot == 0:
+        return 0.0
+        
+    # Distance from ATM as a percentage
+    moneyness = (spot - strike) / spot
+    
+    # Sigmoid multiplier (adjusts how aggressively delta shifts). 
+    # k=50 means a 10% move from spot pushes delta to extreme ITM/OTM.
+    k = 50 
+    
+    try:
+        call_delta = 1 / (1 + math.exp(-k * moneyness))
+    except OverflowError:
+        call_delta = 0.0 if moneyness < 0 else 1.0
+        
+    if is_call:
+        return call_delta
+    else:
+        return call_delta - 1.0  # Put delta is Call Delta - 1 (e.g., 0.5 - 1 = -0.5)
+
+def calculate_itm_gravity(strikes_data, spot_price):
+    """
+    Calculates the Delta-Adjusted Market Maker Exposure (GEX Proxy).
+    STRICT MASK APPLIED: Completely ignores OTM strikes to filter out Directional Writers.
+    """
+    total_call_exposure = 0.0
+    total_put_exposure = 0.0
+    
+    for s in strikes_data:
+        strike = s['strike']
+        call_oi = s.get('call_oi', 0)
+        put_oi = s.get('put_oi', 0)
+        
+        # --- THE MONEYNESS MASK ---
+        
+        # 1. Evaluate ITM Calls (Strike < Spot)
+        if strike < spot_price:
+            c_delta = approximate_delta(spot_price, strike, is_call=True)
+            total_call_exposure += call_oi * c_delta
+            
+        # 2. Evaluate ITM Puts (Strike > Spot)
+        if strike > spot_price:
+            p_delta = approximate_delta(spot_price, strike, is_call=False)
+            total_put_exposure += put_oi * p_delta 
+            
+    # Net Exposure = Call Exposure + Put Exposure (since put delta is mathematically negative)
+    net_exposure = total_call_exposure + total_put_exposure
+    
+    return {
+        "call_exposure_mass": round(total_call_exposure, 2),
+        "put_exposure_mass": round(total_put_exposure, 2),
+        "net_itm_gravity": round(net_exposure, 2)
     }
